@@ -1,6 +1,5 @@
 const $=id=>document.getElementById(id);
-const money=n=>new Intl.NumberFormat('de-DE',{style:'currency',currency:'EUR'}).format(Number(n)||0);
-const pct=n=>(Number(n)||0).toFixed(2)+'%';
+const money=n=>new Intl.NumberFormat('ru-RU',{style:'currency',currency:'RUB',maximumFractionDigits:2}).format(Number(n)||0);
 const today=()=>new Date().toISOString().slice(0,10);
 let state=JSON.parse(localStorage.getItem('purpleEdge')||'null')||{capital:1000,autoDeposit:0,entries:[]};
 let cursor=new Date();cursor.setDate(1);let selectedDate=today(),historyFilter='all';
@@ -26,13 +25,13 @@ function openModal(id){$(id).classList.remove('hidden')}function closeModals(){d
 $('settingsBtn').onclick=()=>{$('capitalInput').value=state.capital;$('autoDepositInput').value=state.autoDeposit;openModal('settingsModal')};
 $('saveSettings').onclick=()=>{let c=Number($('capitalInput').value),a=Number($('autoDepositInput').value);if(c<0||a<0||!Number.isFinite(c)||!Number.isFinite(a)){alert('Введите корректные неотрицательные суммы');return}state.capital=c;state.autoDeposit=a;closeModals();save()};
 $('addTradeBtn').onclick=()=>{$('entryDate').value=selectedDate;$('entryAmount').value='';$('entryNote').value='';$('entryType').value='trade';updateAmountLabel();openModal('entryModal')};
-$('entryType').onchange=updateAmountLabel;function updateAmountLabel(){$('amountLabel').textContent=$('entryType').value==='trade'?'Результат сделки (€)':$('entryType').value==='deposit'?'Сумма пополнения (€)':'Сумма вывода (€)'}
+$('entryType').onchange=updateAmountLabel;function updateAmountLabel(){$('amountLabel').textContent=$('entryType').value==='trade'?:$('entryType')'Результат сделки (₽)'.value==='deposit'?'Сумма пополнения (₽)':'Сумма вывода (₽)'}
 $('saveEntry').onclick=()=>{let amount=Number($('entryAmount').value),date=$('entryDate').value,type=$('entryType').value;if(!date||!Number.isFinite(amount)||(type==='trade'?amount===0:amount<=0)){alert(type==='trade'?'Укажи дату и ненулевой PnL. Для убытка введи отрицательное число.':'Укажи дату и сумму больше нуля.');return}state.entries.push({id:Date.now(),type,date,amount,note:$('entryNote').value.trim()});selectedDate=date;cursor=new Date(date+'T12:00:00');closeModals();save()};
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=closeModals);document.querySelectorAll('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)closeModals()}));
 $('prevMonth').onclick=()=>{cursor.setMonth(cursor.getMonth()-1);renderCalendar()};$('nextMonth').onclick=()=>{cursor.setMonth(cursor.getMonth()+1);renderCalendar()};
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab,.view').forEach(x=>x.classList.remove('active'));b.classList.add('active');$(b.dataset.tab).classList.add('active');if(b.dataset.tab==='forecast')renderForecast()});
 document.querySelectorAll('.filter').forEach(b=>b.onclick=()=>{historyFilter=b.dataset.filter;document.querySelectorAll('.filter').forEach(x=>x.classList.toggle('active',x===b));renderHistory()});
-$('exportBtn').onclick=()=>{let rows=[['date','type','amount_eur','note'],...state.entries.map(x=>[x.date,x.type,x.amount,(x.note||'').replaceAll('"','""')])];download('purple-edge.csv','\ufeff'+rows.map(r=>r.map(v=>'"'+v+'"').join(';')).join('\n'),'text/csv')};
+$('exportBtn').onclick=()=>{let rows=[['date','type','amount_rub','note'],...state.entries.map(x=>[x.date,x.type,x.amount,(x.note||'').replaceAll('"','""')])];download('purple-edge.csv','\ufeff'+rows.map(r=>r.map(v=>'"'+v+'"').join(';')).join('\n'),'text/csv')};
 $('backupBtn').onclick=()=>download('purple-edge-backup.json',JSON.stringify(state,null,2),'application/json');
 $('restoreInput').onchange=async e=>{try{let obj=JSON.parse(await e.target.files[0].text());if(!Array.isArray(obj.entries)||typeof obj.capital!=='number')throw Error();state=obj;save();alert('Резервная копия восстановлена')}catch{alert('Не удалось прочитать файл резервной копии')}e.target.value=''};
 function download(name,data,type){let a=document.createElement('a'),url=URL.createObjectURL(new Blob([data],{type}));a.href=url;a.download=name;a.click();URL.revokeObjectURL(url)}
